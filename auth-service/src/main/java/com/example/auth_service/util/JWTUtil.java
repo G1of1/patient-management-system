@@ -4,6 +4,7 @@ import java.nio.charset.StandardCharsets;
 import java.security.Key;
 import java.util.Base64;
 import java.util.Date;
+import java.util.UUID;
 
 import javax.crypto.SecretKey;
 
@@ -26,15 +27,18 @@ public class JWTUtil {
     this.secretKey = Keys.hmacShaKeyFor(keyBytes);
   }
 
-  public String generateToken(String email, String role) {
+  public String generateToken(String email, UUID userId, String role, String department) {
     return Jwts.builder()
         .subject(email)
-        .claim("role", role)
+        .claim("userId", userId.toString())
+        .claim("role", "ROLE_" + role)   // important for Spring Security
+        .claim("department", department)
         .issuedAt(new Date())
-        .expiration(new Date(System.currentTimeMillis() + 1000 * 60 * 60 *10)) // 10 hours
+        .expiration(new Date(System.currentTimeMillis() + 1000 * 60 * 60 * 10))
         .signWith(secretKey)
         .compact();
-  }
+}
+
 
   public void validateToken(String token) {
     try {

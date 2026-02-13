@@ -26,6 +26,10 @@ public class User {
     @Column(nullable=false)
     private String role;
 
+
+    @Column(nullable=false)
+    private String department;
+
     public UUID getId() {
         return id;
     }
@@ -57,4 +61,12 @@ public class User {
     public void setRole(String role) {
         this.role = role;
     }
+
+    public String getDepartment() {
+        return department;
+    }
+    public void setDepartment(String department) {
+        this.department = department;
+    }
+
 }
