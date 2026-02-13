@@ -10,6 +10,8 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.stereotype.Service;
 
 import com.pm.patient_service.dto.AuditEntryDTO;
@@ -159,5 +161,23 @@ public class PatientService {
         AuditLog entry = entryOpt.get();
         if(!entry.getPatientId().equals(patientId)) return false;
         return auditService.rollbackTo(entry, performedBy);
+    }
+
+    public boolean isPatientAssignedToDoctor(UUID patientId, UUID doctorId) {
+        return patientRepository
+                .existsByIdAndAssignedDoctorId(patientId, doctorId);
+    }
+
+    public boolean isPatientOwner(UUID patientId, UUID userId) {
+        return patientRepository
+                .existsByIdAndUserId(patientId, userId);
+    }
+
+    public boolean isPatientInNurseDepartment(UUID patientId, Authentication auth) {
+        JwtAuthenticationToken jwt = (JwtAuthenticationToken) auth;
+        String nurseDepartment = (String) jwt.getTokenAttributes().get("department");
+
+        return patientRepository
+                .existsByIdAndDepartment(patientId, nurseDepartment);
     }
 }

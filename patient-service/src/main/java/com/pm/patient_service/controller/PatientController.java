@@ -6,6 +6,7 @@ import java.util.UUID;
 
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -42,7 +43,7 @@ public class PatientController {
         this.patientService = patientService;
     }
     
-
+    @PreAuthorize("hasRole('ADMIN')")
     @GetMapping()
     @Operation(summary = "Get all patients.")
     public ResponseEntity<List<PatientResponseDTO>> getPatients() {
@@ -50,6 +51,7 @@ public class PatientController {
         return ResponseEntity.ok().body(patients);
     }
 
+    @PreAuthorize("hasRole('ADMIN', 'DOCTOR', 'NURSE')")
     @GetMapping("/search")
     @Operation(summary = "Search patients with filters and pagination.")
     public ResponseEntity<PaginatedResponseDTO<PatientResponseDTO>> searchPatients(
@@ -102,13 +104,15 @@ public class PatientController {
         PaginatedResponseDTO<PatientResponseDTO> result = patientService.searchPatients(criteria);
         return ResponseEntity.ok().body(result);
     }
-
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping()
     @Operation(summary = "Create a patient.")
     public ResponseEntity<PatientResponseDTO> createPatient(@Validated({Default.class, CreatePatientValidationGroup.class}) @RequestBody PatientRequestDTO patientRequestDTO) {
         PatientResponseDTO patientResponseDTO = patientService.createPatient(patientRequestDTO);
         return ResponseEntity.ok().body(patientResponseDTO);
     }
+    
+    @PreAuthorize("@patientSecurity.canAccessPatient(#id, authentication)")
     @PutMapping("/{id}")
     @Operation(summary = "Update a patient.")
     public ResponseEntity<PatientResponseDTO> updatePatient(@PathVariable UUID id, @Validated({Default.class}) @RequestBody PatientRequestDTO patientRequestDTO) {
@@ -116,13 +120,16 @@ public class PatientController {
         return ResponseEntity.ok().body(patientResponseDTO);
     }
 
+
+    @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/{id}")
     @Operation(summary = "Delete a patient.")
     public ResponseEntity<Void> deletePatient(@PathVariable UUID id) {
         patientService.deletePatient(id);
         return ResponseEntity.noContent().build();
     }
-    
+
+    @PreAuthorize("@patientSecurity.canAccessPatient(#id, authentication)")
     @GetMapping("/{id}/history")
     @Operation(summary = "Get audit/change history for a patient.")
     public ResponseEntity<List<AuditEntryDTO>> getPatientHistory(@PathVariable UUID id) {
@@ -130,6 +137,7 @@ public class PatientController {
         return ResponseEntity.ok(history);
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/{id}/rollback")
     @Operation(summary = "Rollback patient record to a previous audit entry (admin only).")
     public ResponseEntity<Void> rollbackPatient(@PathVariable UUID id, @RequestBody RollbackRequestDTO request) {

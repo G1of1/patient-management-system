@@ -12,4 +12,8 @@ import com.pm.patient_service.model.Patient;
 public interface PatientRepository extends JpaRepository<Patient, UUID>, JpaSpecificationExecutor<Patient> {
     boolean existsByEmail(String email);
     boolean existsByEmailAndIdNot(String email, UUID id);
+    boolean existsByIdAndAssignedDoctorId(UUID patientId, UUID doctorId);
+    boolean existsByIdAndUserId(UUID patientId, UUID userId);
+    boolean existsByIdAndDepartment(UUID patientId, String department);
+
 }
