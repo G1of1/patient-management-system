@@ -4,7 +4,6 @@ integration-tests
 api-requests
 .vscode
 .github
-README.md
 auth-service-db.session.sql
 patient-service-db.session.sql
 grpc-requests
