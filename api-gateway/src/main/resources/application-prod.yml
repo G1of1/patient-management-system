@@ -5,6 +5,14 @@ spring:
   cloud:
     gateway:
       routes:
+        - id: ai-service-route
+          uri: http://host.docker.internal:4006
+          predicates:
+            - Path=/api/ai
+            - Path=/api/ai/**
+          filters:
+            - StripPrefix=1
+            - JWTValidation
       # Route for /auth/** to auth-service
         - id: auth-service-route
           uri: http://host.docker.internal:4005
@@ -13,7 +21,6 @@ spring:
           filters:
             - StripPrefix=1
 
-        # Route for /api/patients/** to patient-service
         - id: patient-service-route
           uri: http://host.docker.internal:4000
           predicates:
@@ -23,7 +30,6 @@ spring:
             - StripPrefix=1
             - JWTValidation
 
-        # Route for /api/docs/patients to patient-service /v3/api-docs
         - id: api-docs-patient-route
           uri: http://host.docker.internal:4000
           predicates:
@@ -37,4 +43,10 @@ spring:
             - Path=/api-docs/auth
           filters:
             - RewritePath=/api-docs/auth,/v3/api-docs
+        - id: api-docs-ai-route
+          uri: http://host.docker.internal:4006
+          predicates:
+            - Path=/api-docs/ai
+          filters:
+            - RewritePath=/api-docs/ai,/v3/api-docs
         
